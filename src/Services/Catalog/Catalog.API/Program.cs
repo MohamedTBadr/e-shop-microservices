@@ -1,3 +1,5 @@
+using Marten;
+
 namespace Catalog.API
 {
     public class Program
@@ -5,10 +7,24 @@ namespace Catalog.API
         public static void Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
-            var app = builder.Build();
+            //builder.AddServiceDefaults();
+            builder.Services.AddCarter();
+            builder.Services.AddMediatR(cfg =>
+            {
+                cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
+            });
+            builder.Services.AddMarten(opts =>
+            {
+                opts.Connection(builder.Configuration.GetConnectionString("Database")!);
+            }).UseLightweightSessions();
 
-            app.MapGet("/", () => "Hello World!");
 
+        var app = builder.Build();
+
+
+        //app.MapDefaultEndpoints();
+            app.MapCarter();  
+            
             app.Run();
         }
     }
